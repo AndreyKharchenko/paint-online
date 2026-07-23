@@ -40,7 +40,6 @@ export default class Rect extends Tool {
     }
 
     mouseDownHandler(e: MouseEvent) {
-        // console.log('Mouse down');
         this.mouseDown = true;
         this.ctx?.beginPath();
         // Запомниаем начальные координаты клика
@@ -53,7 +52,6 @@ export default class Rect extends Tool {
 
     mouseMoveHandler(e: MouseEvent) {
         if(this.mouseDown) {
-            // console.log('mouseMoveHandler');
             let currentX = e.offsetX;
             let currentY = e.offsetY;
             this.width = currentX - this.startX;

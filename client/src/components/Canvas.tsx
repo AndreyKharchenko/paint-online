@@ -9,6 +9,9 @@ import Brush from '../tools/brush';
 import Rect from '../tools/rect';
 import { DrawEventType, WebSocketMessage } from '../types/events';
 import axios from "axios";
+import Circle from '../tools/circle';
+import Eraser from '../tools/eraser';
+import Line from '../tools/line';
 
 const Canvas = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -81,10 +84,19 @@ const Canvas = () => {
     
     switch(figure.type) {
       case FIGURES.BRUSH: 
-        Brush.draw(ctx, figure.x, figure.y);
+        Brush.draw(ctx, figure.x, figure.y, figure.color);
+        break;
+      case FIGURES.ERASER: 
+        Eraser.draw(ctx, figure.x, figure.y);
         break;
       case FIGURES.RECT:
         Rect.staticDraw(ctx, figure.x, figure.y, figure.width, figure.height, figure.color);
+        break;
+      case FIGURES.CIRCLE:
+        Circle.staticDraw(ctx, figure.x, figure.y, figure.radius, figure.color);
+        break;
+      case FIGURES.LINE:
+        Line.staticDraw(ctx, figure.startX, figure.startY, figure.endX, figure.endY, figure.color);
         break;
       case FIGURES.FINISH:
         // когда кто-то из пользователей отпустил мышку 
@@ -111,7 +123,6 @@ const Canvas = () => {
       }
 
       socket.onmessage = (event: MessageEvent) => {
-        console.log("event", event.data);
         const msg: WebSocketMessage = JSON.parse(event.data);
         switch(msg.event) {
           case EVENTS.CONNECTION:

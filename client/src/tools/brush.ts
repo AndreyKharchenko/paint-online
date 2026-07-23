@@ -46,13 +46,15 @@ export default class Brush extends Tool {
                         type: FIGURES.BRUSH,
                         x: e.offsetX,
                         y: e.offsetY,
+                        color: this.ctx?.strokeStyle,
                     }
                 }
             }))
         }
     }
 
-    static draw(ctx: CanvasRenderingContext2D, x: number, y: number) {
+    static draw(ctx: CanvasRenderingContext2D, x: number, y: number, color: string) {
+        ctx.strokeStyle = color;
         ctx?.lineTo(x, y);
         ctx?.stroke();
     }

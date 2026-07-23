@@ -8,6 +8,13 @@ export type BrushFigure = {
   type: "brush";
   x: number;
   y: number;
+  color: string;
+};
+
+export type EraserFigure = {
+  type: "eraser";
+  x: number;
+  y: number;
 };
 
 export type RectFigure = {
@@ -19,11 +26,28 @@ export type RectFigure = {
   color: string;
 };
 
+export type CircleFigure = {
+  type: "circle";
+  x: number;
+  y: number;
+  radius: number;
+  color: string;
+};
+
+export type LineFigure = {
+  type: "line";
+  startX: number;
+  startY: number;
+  endX: number;
+  endY: number;
+  color: string;
+};
+
 export type FinishFigure = {
   type: "finish";
 }
 
-export type Figure = BrushFigure | RectFigure | FinishFigure;
+export type Figure = BrushFigure | EraserFigure | RectFigure | CircleFigure | LineFigure | FinishFigure;
 
 export type DrawEvent<T> = {
   event: "draw";

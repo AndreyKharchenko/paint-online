@@ -1,9 +1,14 @@
+import { EVENTS } from "../constants/events";
+import { FIGURES } from "../constants/figures";
 import Tool from "./tool";
 
 export default class Circle extends Tool {
     mouseDown: boolean = false;
     startX: number = 0;
     startY: number = 0;
+    width: number = 0;
+    height: number = 0;
+    radius: number = 0;
     saved: string = '';
 
     constructor(canvas: HTMLCanvasElement, socket: WebSocket, sessionid: string) {
@@ -18,12 +23,23 @@ export default class Circle extends Tool {
     }
 
     mouseUpHandler() {
-        // console.log("mouseUpHandler")
         this.mouseDown = false;
+        this.socket.send(JSON.stringify({
+            event: EVENTS.DRAW,
+            data: {
+                id: this.sessionid,
+                figure: {
+                    type: FIGURES.CIRCLE,
+                    x: this.startX,
+                    y: this.startY,
+                    radius: this.radius,
+                    color: this.ctx?.fillStyle,
+                }
+            }
+        }))
     }
 
     mouseDownHandler(e: MouseEvent) {
-        // console.log('Mouse down');
         this.mouseDown = true;
         this.ctx?.beginPath();
         // Запомниаем начальные координаты клика
@@ -42,12 +58,12 @@ export default class Circle extends Tool {
             // currentX и currentY - это точка на окружности, которая определяет радиус.
             // Если провести межу ними прямую, то получится прямоугольный треугольник, где высота и ширина - это катеты, а радиус - гипотенуза.
             // Ширина будет первым катетом, а высота - вторым катетом. По теореме Пифагора можно найти радиус окружности.
-            let width = currentX - this.startX; // 1 катет
-            let height = currentY - this.startY; // 2 катет
+            this.width = currentX - this.startX; // 1 катет
+            this.height = currentY - this.startY; // 2 катет
 
             // По Теореме Пифагора найдем радиус окружности, который будет равен гипотенузе треугольника.
-            let radius = Math.sqrt(width * width + height * height);
-            this.draw(this.startX, this.startY, radius);
+            this.radius = Math.sqrt(this.width * this.width + this.height * this.height);
+            this.draw(this.startX, this.startY, this.radius);
         }
     }
 
@@ -67,5 +83,16 @@ export default class Circle extends Tool {
             this.ctx?.fill();
             this.ctx?.stroke();
         }
+    }
+
+    static staticDraw(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number, color: string) {
+        ctx.fillStyle = color;
+        ctx?.beginPath();
+        // startAngle = 0 (начальный угол), 
+        // endAngle = 2 * Math.PI (полная окружность - это 2π радиан), anticlockwise = false
+        ctx?.arc(x, y, radius, 0, Math.PI*2, false);
+        ctx?.closePath();
+        ctx?.fill();
+        ctx?.stroke();
     }
 }

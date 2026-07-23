@@ -1,3 +1,5 @@
+import { EVENTS } from "../constants/events";
+import { FIGURES } from "../constants/figures";
 import Brush from "./brush";
 
 export default class Eraser extends Brush {
@@ -7,6 +9,22 @@ export default class Eraser extends Brush {
     /* constructor(canvas: HTMLCanvasElement) {
         super(canvas);
     } */
+
+    mouseMoveHandler(e: MouseEvent) {
+        if(this.mouseDown) {
+            this.socket.send(JSON.stringify({
+                event: EVENTS.DRAW,
+                data: {
+                    id: this.sessionid,
+                    figure: {
+                        type: FIGURES.ERASER,
+                        x: e.offsetX,
+                        y: e.offsetY,
+                    }
+                }
+            }))
+        }
+    }
 
     draw(x: number, y: number) {
         if (!this?.ctx) {
@@ -19,5 +37,14 @@ export default class Eraser extends Brush {
         this.ctx.lineTo(x, y);
         this.ctx.stroke();
         this.ctx.restore();
+    }
+
+    static draw(ctx: CanvasRenderingContext2D, x: number, y: number) {
+        ctx.save();
+        ctx.strokeStyle = "white";
+        ctx.lineWidth = 10;
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.restore();
     }
 }

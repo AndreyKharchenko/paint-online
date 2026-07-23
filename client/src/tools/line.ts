@@ -1,3 +1,5 @@
+import { EVENTS } from "../constants/events";
+import { FIGURES } from "../constants/figures";
 import Tool from "./tool";
 
 export default class Line extends Tool {
@@ -19,6 +21,20 @@ export default class Line extends Tool {
 
     mouseUpHandler(e: MouseEvent) {
         this.mouseDown = false;
+        this.socket.send(JSON.stringify({
+            event: EVENTS.DRAW,
+            data: {
+                id: this.sessionid,
+                figure: {
+                    type: FIGURES.LINE,
+                    startX: this.startX,
+                    startY: this.startY,
+                    endX: e.offsetX,
+                    endY: e.offsetY,
+                    color: this.ctx?.strokeStyle,
+                }
+            }
+        }))
     }
 
     mouseDownHandler(e: MouseEvent) {
@@ -51,5 +67,13 @@ export default class Line extends Tool {
             this.ctx?.lineTo(x, y);
             this.ctx?.stroke();
         }
+    }
+
+    static staticDraw(ctx: CanvasRenderingContext2D, startX: number, startY: number, endX: number, endY: number, color: string) {
+        ctx.strokeStyle = color;
+        ctx?.beginPath();
+        ctx?.moveTo(startX, startY);
+        ctx?.lineTo(endX, endY);
+        ctx?.stroke();
     }
 }
