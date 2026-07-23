@@ -58,4 +58,17 @@ export type DrawEvent<T> = {
 
 export type DrawEventType = DrawEvent<Figure>;
 
-export type WebSocketMessage = ConnectionEvent | DrawEventType;
+export type UndoEvent = {
+  event: "undo";
+  id: number;
+  username: string;
+};
+
+export type PushUndoEvent = {
+  event: "push_undo";
+  id: number;
+  username: string;
+  imgDataUrl: string;
+};
+
+export type WebSocketMessage = ConnectionEvent | DrawEventType | UndoEvent | PushUndoEvent;

@@ -15,3 +15,13 @@ export interface DrawRequestDto {
 export interface DrawResponseDto extends DrawRequestDto {
     event: string;
 }
+
+export interface UndoRequestDto {
+    id: number;
+    username: string;
+    imgDataUrl: string;
+}
+
+export interface UndoResponseDto extends UndoRequestDto {
+    event: string;
+}

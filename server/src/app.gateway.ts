@@ -7,7 +7,7 @@ import {
   WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, type WebSocket } from 'ws';
-import type { ConnectionRequestDto, ConnectionResponseDto, DrawRequestDto, DrawResponseDto } from './dto/messages.dto';
+import type { ConnectionRequestDto, ConnectionResponseDto, DrawRequestDto, DrawResponseDto, UndoRequestDto, UndoResponseDto } from './dto/messages.dto';
 
 @WebSocketGateway({ 
     cors: {
@@ -33,7 +33,7 @@ export class AppGateway implements OnGatewayConnection {
     }
 
     @SubscribeMessage('draw')
-    handleMessageEvent(
+    handleDrawEvent(
         @MessageBody() data: DrawRequestDto,
         @ConnectedSocket() client: WebSocket,
     ) {
@@ -42,12 +42,22 @@ export class AppGateway implements OnGatewayConnection {
         this.broadcastConnection(client, drawParams);
     }
 
+    @SubscribeMessage('undo')
+    handleUndoEvent(
+        @MessageBody() data: UndoRequestDto,
+        @ConnectedSocket() client: WebSocket,
+    ) {
+        const event = 'undo';
+        const undoParams = {...data, event};
+        this.broadcastConnection(client, undoParams);
+    }
+
     connectionHandler(client: WebSocket, data: ConnectionResponseDto) {
         client.id = data.id;
         this.broadcastConnection(client, data);
     }
 
-    broadcastConnection(client: WebSocket, data: ConnectionResponseDto | DrawResponseDto) {
+    broadcastConnection(client: WebSocket, data: ConnectionResponseDto | DrawResponseDto | UndoResponseDto) {
         // В clients хранятся все открытые сокеты на данный момент
         this.server.clients.forEach((client: WebSocket) => {
             // Если id клиента совпадает с msg.id 
