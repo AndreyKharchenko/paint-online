@@ -1,0 +1,155 @@
+import { useEffect, useRef, useState } from 'react';
+import { Button, Modal } from 'react-bootstrap';
+import { useParams } from 'react-router-dom';
+import { EVENTS } from '../constants/events';
+import { FIGURES } from '../constants/figures';
+import { useCanvasState, useToolState } from '../store';
+import "../styles/canvas.scss";
+import Brush from '../tools/brush';
+import Rect from '../tools/rect';
+import { DrawEventType, WebSocketMessage } from '../types/events';
+import axios from "axios";
+
+const Canvas = () => {
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const usernameRef = useRef<HTMLInputElement | null>(null);
+  const setCanvas = useCanvasState((state) => state.setCanvas);
+  const setUsername = useCanvasState((state) => state.setUsername);
+  const setSocket = useCanvasState((state) => state.setSocket);
+  const setSessionId = useCanvasState((state) => state.setSessionId);
+  const username = useCanvasState((state) => state.username);
+  const pushToUndoList = useCanvasState((state) => state.pushToUndoList);
+  const setTool = useToolState((state) => state.setTool);
+  const [modal, setModal] = useState(true);
+  const params = useParams();
+
+  // Отпустили мышку - сохраняем текущее состояние канваса в undoList
+  const handleMouseDown = async () => {
+    try {
+      if (!canvasRef.current) {
+        return;
+      }
+
+      const currentCanvasDataUrl = canvasRef.current.toDataURL();
+      pushToUndoList(currentCanvasDataUrl);
+      // Чтобы человек, октрывший сайт по ссылке, получил актуальное состояние, если кто-то уже начала рисовать
+      // Отправляем состояние холста на бек перед началом рисования
+      await axios.post(`http://localhost:5000/image?id=${params.id}`, {
+        img: currentCanvasDataUrl
+      });
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleFillCanvas = async () => {
+    try {
+      if (!canvasRef.current) {
+        return;
+      }
+      const ctx = canvasRef.current.getContext('2d');
+      const response = await axios.get(`http://localhost:5000/image?id=${params.id}`);
+      const img = new Image();
+      img.src = response.data.img;
+      img.onload = () => {
+        const canvasWidth = canvasRef.current?.width ?? 0;
+        const canvasHeight = canvasRef.current?.height ?? 0;
+        ctx?.clearRect(0, 0, canvasWidth, canvasHeight);
+        ctx?.drawImage(img, 0, 0, canvasWidth, canvasHeight);
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
+
+  const handleConnect = () => {
+    if (!usernameRef.current?.value) {
+      return;
+    }
+
+    setUsername(usernameRef.current?.value);
+    setModal(false);
+  }
+
+  const handleDraw = (data: DrawEventType) => {
+    const ctx = canvasRef.current?.getContext('2d');
+    const figure = data.figure;
+
+    if (!ctx) {
+      return;
+    }
+    
+    switch(figure.type) {
+      case FIGURES.BRUSH: 
+        Brush.draw(ctx, figure.x, figure.y);
+        break;
+      case FIGURES.RECT:
+        Rect.staticDraw(ctx, figure.x, figure.y, figure.width, figure.height, figure.color);
+        break;
+      case FIGURES.FINISH:
+        // когда кто-то из пользователей отпустил мышку 
+        // готовимся рисовать новую линию
+        ctx.beginPath();
+        break;
+    }
+  }
+
+  useEffect(() => {
+    if (username && params?.id && canvasRef.current) {
+      const socket = new WebSocket("ws://localhost:5000/");
+      setSocket(socket);
+      setSessionId(params.id);
+      setTool(new Brush(canvasRef.current, socket, params.id));
+      socket.onopen = () => {
+        socket.send(JSON.stringify({
+          event: EVENTS.CONNECTION,
+          data: {
+            id: params.id,
+            username: username,
+          }
+        }))
+      }
+
+      socket.onmessage = (event: MessageEvent) => {
+        console.log("event", event.data);
+        const msg: WebSocketMessage = JSON.parse(event.data);
+        switch(msg.event) {
+          case EVENTS.CONNECTION:
+            console.log(`Пользователь ${msg.username} подключился`);
+            break;
+          case EVENTS.DRAW:
+            handleDraw(msg);
+            break;
+        }
+      }
+    }
+  }, [username]);
+
+  useEffect(() => {
+    if (canvasRef.current) {
+      setCanvas(canvasRef.current);
+      handleFillCanvas();
+    }
+  }, [setCanvas]);
+
+  return (
+    <div className="canvas">
+      <Modal show={modal} onHide={() => {}}>
+        <Modal.Header >
+          <Modal.Title>Введите ваше имя</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <input type="text" ref={usernameRef} />
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={handleConnect}>
+              Войти
+          </Button>
+        </Modal.Footer>
+      </Modal>
+      <canvas ref={canvasRef} onMouseDown={handleMouseDown} width={600} height={400} />
+    </div>
+  )
+}
+
+export default Canvas
