@@ -175,16 +175,19 @@ const Canvas = () => {
         break;
       case FIGURES.RECT:
         Rect.staticDraw(ctx, figure.x, figure.y, figure.width, figure.height, figure.color);
+        ctx.beginPath();
         break;
       case FIGURES.CIRCLE:
         Circle.staticDraw(ctx, figure.x, figure.y, figure.radius, figure.color);
+        ctx.beginPath();
         break;
       case FIGURES.LINE:
         Line.staticDraw(ctx, figure.startX, figure.startY, figure.endX, figure.endY, figure.color);
+        ctx.beginPath();
         break;
       case FIGURES.FINISH:
         // когда кто-то из пользователей отпустил мышку 
-        // готовимся рисовать новую линию
+        // готовимся рисовать новый элемент (прекращаем процесс рисования и начинамем новый с помощью beginPath())
         ctx.beginPath();
         break;
     }
