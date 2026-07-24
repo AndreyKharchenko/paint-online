@@ -1,24 +1,21 @@
-export type ConnectionEvent = {
-  event: "connection";
-  id: number;
-  username: string;
-};
+import { EVENTS } from "../constants/events";
+import { FIGURES } from "../constants/figures";
 
 export type BrushFigure = {
-  type: "brush";
+  type: FIGURES.BRUSH;
   x: number;
   y: number;
   color: string;
 };
 
 export type EraserFigure = {
-  type: "eraser";
+  type: FIGURES.ERASER;
   x: number;
   y: number;
 };
 
 export type RectFigure = {
-  type: "rect";
+  type: FIGURES.RECT;
   x: number;
   y: number;
   width: number;
@@ -27,7 +24,7 @@ export type RectFigure = {
 };
 
 export type CircleFigure = {
-  type: "circle";
+  type: FIGURES.CIRCLE;
   x: number;
   y: number;
   radius: number;
@@ -35,7 +32,7 @@ export type CircleFigure = {
 };
 
 export type LineFigure = {
-  type: "line";
+  type: FIGURES.LINE;
   startX: number;
   startY: number;
   endX: number;
@@ -44,31 +41,36 @@ export type LineFigure = {
 };
 
 export type FinishFigure = {
-  type: "finish";
+  type: FIGURES.FINISH;
 }
 
 export type Figure = BrushFigure | EraserFigure | RectFigure | CircleFigure | LineFigure | FinishFigure;
 
-export type DrawEvent<T> = {
-  event: "draw";
+export type Event = {
   id: number;
   username: string;
-  figure: T
+}
+
+export type ConnectionEvent = Event & {
+  event: EVENTS.CONNECTION;
 };
 
-export type DrawEventType = DrawEvent<Figure>;
-
-export type UndoEvent = {
-  event: "undo";
-  id: number;
-  username: string;
+export type DrawEvent = Event & {
+  event: EVENTS.DRAW;
+  figure: Figure;
 };
 
-export type PushUndoEvent = {
-  event: "push_undo";
-  id: number;
-  username: string;
+export type UndoEvent = Event & {
+  event: EVENTS.UNDO;
+};
+
+export type PushUndoEvent = Event & {
+  event: EVENTS.PUSH_UNDO;
   imgDataUrl: string;
 };
 
-export type WebSocketMessage = ConnectionEvent | DrawEventType | UndoEvent | PushUndoEvent;
+export type RedoEvent = Event & {
+  event: EVENTS.REDO;
+};
+
+export type WebSocketMessage = ConnectionEvent | DrawEvent | UndoEvent | PushUndoEvent | RedoEvent;

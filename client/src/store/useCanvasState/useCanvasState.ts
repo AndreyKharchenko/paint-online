@@ -67,4 +67,6 @@ export const useCanvasState = create<CanvasStore>()((set) => ({
       redoList: newRedoList,
     };
   }),
+  setUndoList: (undoList) => set((state) => ({ undoList: [...undoList] })),
+  setRedoList: (redoList) => set((state) => ({ redoList: [...redoList] })),
 }));

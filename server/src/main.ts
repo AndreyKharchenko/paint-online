@@ -5,6 +5,8 @@ import { WsAdapter } from '@nestjs/platform-ws';
 async function start() {
   const PORT = process.env.PORT || 5000;
   const app = await NestFactory.create(AppModule);
+  
+  // Разрешаем обращение с клиента
   app.enableCors({
     origin: 'http://localhost:3000',
     methods: 'GET,HEAD,PUT,PATCH,POST,DELETE',

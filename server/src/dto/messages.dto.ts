@@ -1,27 +1,32 @@
-export interface ConnectionRequestDto {
+export type BaseEventRequest = {
     id: number;
     username: string;
 }
 
-export interface ConnectionResponseDto extends ConnectionRequestDto {
+export type BaseEventResponse =  BaseEventRequest & {
     event: string;
 }
 
-export interface DrawRequestDto {
-    id: number;
-    username: string;
-}
+export type ConnectionRequestDto = BaseEventRequest;
 
-export interface DrawResponseDto extends DrawRequestDto {
-    event: string;
-}
+export type ConnectionResponseDto = BaseEventResponse;
 
-export interface UndoRequestDto {
-    id: number;
-    username: string;
+export type DrawRequestDto = BaseEventRequest;
+
+export type DrawResponseDto = BaseEventResponse;
+
+export type UndoRequestDto = BaseEventRequest;
+
+export type UndoResponseDto = BaseEventResponse;
+
+export type PushUndoRequestDto = BaseEventRequest & {
     imgDataUrl: string;
 }
 
-export interface UndoResponseDto extends UndoRequestDto {
-    event: string;
-}
+export type PushUndoResponseDto = PushUndoRequestDto & BaseEventResponse;
+
+export type RedoRequestDto = BaseEventRequest;
+
+export type RedoResponseDto = BaseEventResponse;
+
+export type BroadCastConnectionProps = ConnectionResponseDto | DrawResponseDto | UndoResponseDto | PushUndoResponseDto | RedoResponseDto;

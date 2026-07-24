@@ -16,6 +16,8 @@ export type CanvasActions = {
   pushToRedoList: (dataUrl: string) => void;
   undo: () => void;
   redo: () => void;
+  setUndoList: (undoList: string[]) => void;
+  setRedoList: (redoList: string[]) => void;
 }
 
 export type CanvasStore = CanvasState & CanvasActions;

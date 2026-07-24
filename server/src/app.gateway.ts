@@ -3,11 +3,19 @@ import {
     MessageBody,
     OnGatewayConnection,
     SubscribeMessage,
-  WebSocketGateway,
-  WebSocketServer,
+    WebSocketGateway,
+    WebSocketServer,
 } from '@nestjs/websockets';
 import { Server, type WebSocket } from 'ws';
-import type { ConnectionRequestDto, ConnectionResponseDto, DrawRequestDto, DrawResponseDto, UndoRequestDto, UndoResponseDto } from './dto/messages.dto';
+import type { 
+    BroadCastConnectionProps, 
+    ConnectionRequestDto, 
+    ConnectionResponseDto, 
+    DrawRequestDto, 
+    PushUndoRequestDto, 
+    RedoRequestDto, 
+    UndoRequestDto 
+} from './dto/messages.dto';
 
 @WebSocketGateway({ 
     cors: {
@@ -39,7 +47,7 @@ export class AppGateway implements OnGatewayConnection {
     ) {
         const event = 'draw';
         const drawParams = {...data, event};
-        this.broadcastConnection(client, drawParams);
+        this.broadcastConnection(drawParams);
     }
 
     @SubscribeMessage('undo')
@@ -49,15 +57,35 @@ export class AppGateway implements OnGatewayConnection {
     ) {
         const event = 'undo';
         const undoParams = {...data, event};
-        this.broadcastConnection(client, undoParams);
+        this.broadcastConnection(undoParams);
+    }
+
+    @SubscribeMessage('push_undo')
+    handlePushUndoEvent(
+        @MessageBody() data: PushUndoRequestDto,
+        @ConnectedSocket() client: WebSocket,
+    ) {
+        const event = 'push_undo';
+        const pushUndoParams = {...data, event};
+        this.broadcastConnection(pushUndoParams);
+    }
+
+    @SubscribeMessage('redo')
+    handleRedoEvent(
+        @MessageBody() data: RedoRequestDto,
+        @ConnectedSocket() client: WebSocket,
+    ) {
+        const event = 'redo';
+        const redoParams = {...data, event};
+        this.broadcastConnection(redoParams);
     }
 
     connectionHandler(client: WebSocket, data: ConnectionResponseDto) {
         client.id = data.id;
-        this.broadcastConnection(client, data);
+        this.broadcastConnection(data);
     }
 
-    broadcastConnection(client: WebSocket, data: ConnectionResponseDto | DrawResponseDto | UndoResponseDto) {
+    broadcastConnection(data: BroadCastConnectionProps) {
         // В clients хранятся все открытые сокеты на данный момент
         this.server.clients.forEach((client: WebSocket) => {
             // Если id клиента совпадает с msg.id 
