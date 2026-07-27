@@ -8,10 +8,10 @@ import "../styles/canvas.scss";
 import Brush from '../tools/brush';
 import Rect from '../tools/rect';
 import { DrawEvent, PushUndoEvent, RedoEvent, UndoEvent, WebSocketMessage } from '../types/events';
-import axios from "axios";
 import Circle from '../tools/circle';
 import Eraser from '../tools/eraser';
 import Line from '../tools/line';
+import { api, WEBSOCKET_BASE_URL } from '../api/instance';
 
 const Canvas = () => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -57,7 +57,7 @@ const Canvas = () => {
       const currentCanvasDataUrl = canvasRef.current.toDataURL();
       // Чтобы человек, октрывший сайт по ссылке, получил актуальное состояние, если кто-то уже начала рисовать
       // Отправляем состояние холста на бек перед началом рисования
-      await axios.post(`http://localhost:5000/image?id=${params.id}`, {
+      await api.post(`/image?id=${params.id}`, {
         img: currentCanvasDataUrl
       });
     } catch (error) {
@@ -135,7 +135,7 @@ const Canvas = () => {
         return;
       }
       const ctx = canvasRef.current.getContext('2d');
-      const response = await axios.get(`http://localhost:5000/image?id=${params.id}`);
+      const response = await api.get(`/image?id=${params.id}`);
       const img = new Image();
       img.src = response.data.img;
       img.onload = () => {
@@ -195,7 +195,7 @@ const Canvas = () => {
 
   useEffect(() => {
     if (username && params?.id && canvasRef.current) {
-      const socket = new WebSocket("ws://localhost:5000/");
+      const socket = new WebSocket(WEBSOCKET_BASE_URL);
       setSocket(socket);
       setSessionId(params.id);
       setTool(new Brush(canvasRef.current, socket, params.id));

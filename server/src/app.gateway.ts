@@ -20,7 +20,8 @@ import type {
 @WebSocketGateway({ 
     cors: {
         origin: '*',
-    }
+    },
+    path: '/ws'
 })
 export class AppGateway implements OnGatewayConnection {
     @WebSocketServer()

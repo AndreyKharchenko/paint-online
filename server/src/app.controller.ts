@@ -2,7 +2,7 @@ import { Body, Controller, Get, HttpException, HttpStatus, Post, Query } from '@
 import { AppService } from './app.service';
 import type { CreateImageDto } from './dto/image.dto';
 
-@Controller('image')
+@Controller('api/image')
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
