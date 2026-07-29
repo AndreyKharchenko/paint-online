@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: server-service # Имя нашего сетевого моста
+spec:
+  type: LoadBalancer # Для Docker Desktop на Windows это автоматически пробросит порт наружу
+  selector:
+    app: server # Важно: Сервис ищет Поды с меткой app: server (как в нашем Deployment)
+  ports:
+    - protocol: TCP
+      port: 5000 # Порт, который будет доступен на вашем компьютере (localhost:5000)
+      targetPort: 5000 # Внутренний порт контейнера, куда перенаправлять трафик

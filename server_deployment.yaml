@@ -1,0 +1,36 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: server-deployment # Уникальное имя этого Развертывания внутри кластера
+  labels:
+    app: server
+spec:
+  replicas: 1 # Количество копий (подов) вашего сервера
+  selector:
+    matchLabels:
+      app: server # Указывает, какими именно подами управляет этот Deployment (у которых на паспорте (в metadata) висит ярлык app: server)
+  template: # шаблон (чертеж), по которому Kubernetes будет создавать контейнеры (Поды)
+    metadata:
+      labels:
+        app: server # Метка, которая вешается на создаваемый контейнер (Под)
+    spec:
+      containers: # Список запускаемых контейнеров
+      - name: server-container # Имя контейнера
+        image: kharchenkoa/paint_online_server:latest # Образ из Docker Hub
+        ports:
+        - containerPort: 5000 # Порт, который слушает сервер внутри контейнера
+        
+        # Перенос переменной окружения из `docker run`
+        env:
+        - name: CLIENT_URL
+          value: "http://localhost:3000" # Адрес, где будет доступен фронтенд
+          
+        # Подключаем папку для файлов (Volume), те определяем куда прикрепить ее (по name связываемся с блоком volumes)
+        volumeMounts:
+        - name: server-storage
+          mountPath: /app/files # Путь внутри контейнера, куда монтируется папка
+      volumes:
+        - name: server-storage
+          hostPath:
+            path: /tmp/paint-files # Папка на вашем реальном компьютере (хосте)
+            type: DirectoryOrCreate # Если папки нет, K8s сам её создаст

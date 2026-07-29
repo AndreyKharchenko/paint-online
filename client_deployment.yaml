@@ -1,0 +1,21 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client-deployment # Уникальное имя Развертывания фронтенда
+  labels:
+    app: client
+spec:
+  replicas: 1 # Достаточно 1 копии фронтенда
+  selector:
+    matchLabels:
+      app: client # Этот Deployment управляет только Подами с меткой app: client
+  template:
+    metadata:
+      labels:
+        app: client # Ярлык, который вешается на Под фронтенда
+    spec:
+      containers:
+      - name: client-container # Имя контейнера
+        image: kharchenkoa/paint_online_client:latest # Ваш образ фронтенда из Docker Hub
+        ports:
+        - containerPort: 80 # Внутри контейнера Nginx слушает 80-й порт

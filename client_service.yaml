@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: client-service # Имя сетевого моста для фронтенда
+spec:
+  type: LoadBalancer # Пробрасываем порт наружу в Docker Desktop
+  selector:
+    app: client # Направляем трафик на Поды с меткой app: client
+  ports:
+    - protocol: TCP
+      port: 3000 # Порт на вашем компьютере (будет доступно по http://localhost:3000)
+      targetPort: 80 # Порт внутри контейнера, куда пересылать трафик (на Nginx)
